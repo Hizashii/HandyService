@@ -2,13 +2,17 @@ import { ArrowRight, CheckCircle2, Hammer, Leaf, Search, SprayCan, Truck, Wrench
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, useWindowDimensions, View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { SectionHeading } from '@/components/layout/section-heading';
 import { ServiceCategoryCard } from '@/components/marketplace/service-category-card';
+import { ProviderCard } from '@/components/provider-card';
+import { LocationBar } from '@/components/location-bar';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { useLocation } from '@/hooks/use-location';
+import { useProviders } from '@/hooks/use-providers';
 import { photography, type ServiceImage } from '@/lib/theme/photography';
 
 const categories = [
@@ -23,6 +27,8 @@ const categories = [
 export default function HomeScreen() {
   const router = useRouter();
   const { width, fontScale } = useWindowDimensions();
+  const { place } = useLocation();
+  const { providers, loading, error, refreshing } = useProviders();
   const columns = width < 360 || fontScale > 1.2 ? 2 : 3;
   return (
     <Screen>
@@ -46,6 +52,43 @@ export default function HomeScreen() {
             />)}
           </View>)}
         </View>
+      </View>
+
+      <View className="gap-3">
+        <SectionHeading
+          title="Hjælp tæt på dig"
+          action={<Pressable accessibilityRole="link" className="min-h-11 justify-center" onPress={() => router.push({ pathname: '/search', params: { mode: 'providers' } })}><Text className="text-[13px] font-semibold text-brand-dark">Se alle</Text></Pressable>}
+        />
+        {place ? (
+          loading ? (
+            <View className="items-center gap-2 rounded-2xl border border-border bg-surface p-6">
+              <ActivityIndicator />
+              <Text className="text-center text-[13px] text-text-secondary">Finder hjælpere i nærheden...</Text>
+            </View>
+          ) : error ? (
+            <View className="gap-2 rounded-2xl border border-border bg-surface p-4">
+              <Text className="font-bold">Kunne ikke hente hjælpere</Text>
+              <Text className="text-[13px] leading-5 text-text-secondary">{error}</Text>
+            </View>
+          ) : providers.length > 0 ? (
+            <View className="gap-3">
+              <Text className="text-[13px] text-text-secondary">
+                {providers.length} hjælperprofiler fundet nær {place.name}{refreshing ? ' · søger efter flere...' : ''}
+              </Text>
+              {providers.slice(0, 3).map((provider) => <ProviderCard key={provider.id} provider={provider} />)}
+            </View>
+          ) : (
+            <View className="gap-2 rounded-2xl border border-border bg-surface p-4">
+              <Text className="font-bold">Ingen hjælpere fundet endnu</Text>
+              <Text className="text-[13px] leading-5 text-text-secondary">Prøv en anden kategori eller søg i et større område.</Text>
+            </View>
+          )
+        ) : (
+          <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
+            <Text className="font-bold">Vælg et sted for at se lokale hjælpere</Text>
+            <LocationBar />
+          </View>
+        )}
       </View>
 
       <View className="overflow-hidden rounded-2xl border border-border bg-surface">

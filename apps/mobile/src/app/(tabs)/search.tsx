@@ -26,7 +26,7 @@ const filters = [
 
 export default function ExploreScreen() {
   const { category, mode: initialMode } = useLocalSearchParams<{ category?: string; mode?: string }>();
-  const [mode, setMode] = useState(initialMode ?? 'tasks');
+  const [mode, setMode] = useState(initialMode ?? 'providers');
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState(category ?? 'all');
   const selectedFilter = useMemo(() => filters.find((filter) => filter.id === activeFilter), [activeFilter]);
@@ -35,7 +35,7 @@ export default function ExploreScreen() {
   const providerResults = useProviders({ category: providerCategory, q: query });
 
   return (
-    <Screen title="Udforsk opgaver" subtitle="Find lokale opgaver og den næste gode aftale.">
+    <Screen title={mode === 'providers' ? 'Find hjælp' : 'Udforsk opgaver'} subtitle={mode === 'providers' ? 'Find lokale hjælpere med kontaktoplysninger tæt på dig.' : 'Find lokale opgaver og den næste gode aftale.'}>
       <View className="gap-3">
         <View className="flex-row gap-2 rounded-xl border border-border bg-surface-muted p-1"><Chip color="default" className={mode === 'tasks' ? 'flex-1 rounded-lg bg-surface' : 'flex-1 rounded-lg bg-surface-muted'} onPress={() => setMode('tasks')} variant="secondary"><Chip.Label className="text-foreground">Opgaver</Chip.Label></Chip><Chip color="default" className={mode === 'providers' ? 'flex-1 rounded-lg bg-surface' : 'flex-1 rounded-lg bg-surface-muted'} onPress={() => setMode('providers')} variant="secondary"><Chip.Label className="text-foreground">Find hjælpere</Chip.Label></Chip></View>
         {mode === 'providers' ? <LocationBar /> : null}
@@ -43,7 +43,7 @@ export default function ExploreScreen() {
           <Input
             value={query}
             onChangeText={setQuery}
-            placeholder="Søg efter en opgave"
+            placeholder={mode === 'providers' ? 'Søg efter en hjælper eller service' : 'Søg efter en opgave'}
             className="min-h-14 rounded-2xl border border-border bg-surface pl-12 text-base"
             accessibilityLabel="Search tasks"
           />
@@ -67,7 +67,7 @@ export default function ExploreScreen() {
 
       <View className="gap-3">
         <View className="flex-row items-center justify-between">
-          <Text variant="h2">{selectedFilter?.label ?? 'Alle'} opgaver</Text>
+          <Text variant="h2">{selectedFilter?.label ?? 'Alle'} {mode === 'providers' ? 'hjælpere' : 'opgaver'}</Text>
           <View className="flex-row items-center gap-1">
             <Icon as={Filter} size={15} className="text-text-secondary" />
             <Text variant="small" className="text-text-secondary">Nyeste først</Text>
@@ -80,7 +80,7 @@ export default function ExploreScreen() {
         <Icon as={MapPin} size={19} className="mt-0.5 text-brand" />
         <View className="flex-1 gap-1">
           <Text className="font-bold">Lokal søgning</Text>
-          <Text className="leading-5 text-text-secondary">Søg efter by eller postnummer for at finde opgaver i dit område. Kundekonti ser egne opgaver.</Text>
+          <Text className="leading-5 text-text-secondary">Søg efter by eller postnummer for at finde hjælpere i dit område.</Text>
         </View>
       </View>
     </Screen>
